@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>PULSE · Брус-16</title>
+<style>body{background:#080c1a;color:#fff4da;font:18px system-ui;margin:6vh auto;width:min(92vw,640px)}small{color:#42dbcb;letter-spacing:4px}canvas{width:100%;border:1px solid #303955;border-radius:16px}p{color:#bcc4df}b{color:#ffc857}</style>
+<small>БРУС-16 / 05</small><h1>PULSE</h1><p>Нажми Z, когда бегунок целиком в зелёной зоне.</p>
+<canvas id="screen16" width="640" height="480"></canvas>
+<p><b id="score"></b> · Собери пять попаданий подряд</p>
+<script>
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const cpu=new WebAssembly.Instance(new WebAssembly.Module(bytes('AGFzbQEAAAABBQFgAAF/AwQDAAAABQMBABEGCQF/AUGAgMAACwcgBAZtZW1vcnkCAARjb2RlAAAEZGF0YQABBWZyYW1lAAIKqAoDCABBgIDAgAALCABBgIDBgAALkwoBCH9BAEEANgLsgMKAAEEALwHggMKAACEAQQAhAQNAIABBAWohAgJAAkACQCAAQf//A3FBAXRBgIDAgABqLgEAIgBBf0oNACAAQf8/cSEDAkACQAJAIABBDXZBA3EOAwUAAQILQQBBAC8B4oDCgABBf2oiADsB4oDCgAAgAiADIABB//8DcUEBdEGAgMKAAGovAQAbIQMMBAtBAC8B5IDCgABBAXRBwIDCgABqIAI7AQBBAEEALwHkgMKAAEEBajsB5IDCgAAMAwtBAC8B4oDCgABBAXRBgIDCgABqIAM7AQBBAEEALwHigMKAAEEBajsB4oDCgAAMAQsgAEEXdEEXdSEEIABBCXZBAXEhBSAAQYD4A3FBCnYhBgJAIABB//8ASw0AQQAvAeKAwoAAIQACQCAFDQBBACAAQX9qIgA7AeKAwoAAIABB//8DcUEBdEGAgMKAAGovAQAhBAtBACEDQQAgAEF/aiIAOwHigMKAACAAQf//A3FBAXRBgIDCgABqIgAvAQAiB8EhBQJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkAgBg4QAAECAwQFBgcICQoLDA0ODxALIAUgBGohAwwPCyAFIARrIQMMDgsgBSAEbCEDDA0LIAUgBHEhAwwMCyAFIARyIQMMCwsgBSAEcyEDDAoLIAcgBEH//wNxdCEDDAkLIAcgBEH//wNxdiEDDAgLIAUgBEH//wNxdSEDDAcLIAVB//8DcSAEQf//A3FGIQMMBgsgBUH//wNxIARB//8DcUchAwwFCyAFIATBSCEDDAQLIAUgBMFMIQMMAwsgBSAEwUohAwwCCyAFIATBTiEDDAELIAVB//8DcSAEQf//A3FJIQMLIAAgAzsBAEEAQQAvAeKAwoAAQQFqOwHigMKAAAwBCyACIQMCQAJAAkACQAJAAkACQAJAIAZBcGoOCAABAgYDBAUHCQtB5oDCgAAhAAJAIAUNAEEAQQAvAeKAwoAAQX9qIgA7AeKAwoAAIABB//8DcUEBdEGAgMKAAGohAAtBACAALwEAIARqOwHogMKAAAwHC0EALwHigMKAACEAQeaAwoAAIQMCQCAFDQBBACAAQX9qIgA7AeKAwoAAIABB//8DcUEBdEGAgMKAAGohAwsgAy8BACEDQQAgAEF/aiIAOwHigMKAAEEAIAMgBGoiAzsB6IDCgAAgA0H/P3FBAXRBgIDBgABqIABB//8DcUEBdEGAgMKAAGovAQA7AQAMBgtBAEEALwHmgMKAACAEazsB5oDCgAAMBQtBAEEALwHmgMKAACAEajsB5oDCgABBAEEALwHkgMKAAEF/aiIAOwHkgMKAACAAQf//A3FBAXRBwIDCgABqLwEAIQMMBQtBAC8B4oDCgABBAXRBgIDCgABqIAQ7AQBBAEEALwHigMKAAEEBajsB4oDCgAAMAwtBAEEALwHogMKAAEH/P3FBAXRBgIDBgABqLwEAIgA7AeiAwoAAQQAvAeKAwoAAQQF0QYCAwoAAaiAAOwEAQQBBAC8B4oDCgABBAWo7AeKAwoAADAILQQBBAC8B4oDCgABBf2oiADsB4oDCgABBACAAQf//A3FBAXRBgIDCgABqLwEAOwHmgMKAAAwBC0EAQQE2AuyAwoAACyACIQMLQQAgA0H/P3EiADsB4IDCgABBACgC7IDCgAAhAwJAIAFBjs4ASw0AIAFBAWohASADRQ0BCwsgAws='))).exports
+const rom=new Uint16Array(bytes('fAAkAAZKAFYARgBCAFgkLhegAOAAQgBYAAAAQABYAEIAWID+AAAARABCAFgBAgBGA4AAVgFGUFYCRgRWA0YAVgRGAVZ7oAJCAFif/gBEAFx0/gBAAFgFRgVCAFgEQgBYACYADFCgAkIAWBjhADgCQgBYYOEAMAAMRKABQgBYAQIBRgFCAFgEAgNGSIAAVgFGBFYDRgFCAFhgCo/+AERQVgJGZIACQgBYA0IAWAAAAkYCQgBYKOIAOAJCAFhQMgAQZKADQgBY/wsDRmSABUIAWARGAUIAWAUmeqBx/gBAAFgAJnKgAFxrgABWAUYAVo/+AEQEVgNGeoAfgAZSAQAAAAAAgALgAaUQAQBQADQA4AEQAMoxAQBQADQAAAAQAEr+AQBMAN4A6AEkAG5CAQAYAc4AUABEANIVAQBQAMAACABgALv/').buffer)
+const ram=new Uint16Array(cpu.memory.buffer,cpu.data(),8192)
+new Uint16Array(cpu.memory.buffer,cpu.code(),8192).set(rom.slice(2,2+rom[0]))
+ram.set(rom.slice(2+rom[0]))
+const ctx=document.querySelector('canvas').getContext('2d')
+function input(e){
+  const k=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyZ'].indexOf(e.code)
+  if(k>=0){e.preventDefault();ram[7792+k]=Number(e.type==='keydown')}
+}
+onkeydown=onkeyup=input
+onblur=()=>ram.fill(0,7792,7808)
+function draw(){
+  if(!cpu.frame())throw Error('CPU timeout')
+  for(let i=7808;i<7844;i+=6){
+    const c=ram[i+5]
+    ctx.fillStyle='rgb('+[(c>>11)*8,((c>>5)&63)*4,(c&31)*8]+')'
+    ctx.fillRect(ram[i+1],ram[i+2],ram[i+3],ram[i+4])
+  }
+  const points=ram[7823]/96
+  document.querySelector('b').textContent=points===5?'Победа! ↓ — ещё раз':points+' / 5'
+}
+setInterval(draw,1000/60)
+</script>
+<!-- MIT License
+
+Copyright (c) 2025 Peter Sovietov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+
