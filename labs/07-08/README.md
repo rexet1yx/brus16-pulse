@@ -10,6 +10,8 @@
 ```sh
 python machines.py
 python machines.py --input
-zig cc -target wasm32-freestanding -Oz -nostdlib sum.c -Wl,--no-entry -Wl,--allow-undefined -Wl,--export=S -Wl,--export=run -o sum.wasm
+zig cc -target wasm32-freestanding -Oz -c sum.c -o sum.o
+zig wasm-ld --allow-undefined --no-entry --export=S --export=run sum.o -o sum.wasm
 node pack.cjs
 ```
+
