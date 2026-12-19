@@ -1,0 +1,33 @@
+name: Practical work
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libsdl2-dev cppcheck clang valgrind lua5.4 liblua5.4-dev mono-mcs python3-tk xvfb
+      - run: make -C labs/01-02 check analyze memory
+      - run: cd labs/07-08 && python3 machines.py && node pack.cjs
+      - run: cd labs/09-10 && python3 check.py && python3 examples.py
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: make mingw-w64-x86_64-gcc mingw-w64-x86_64-SDL2
+      - shell: msys2 {0}
+        run: |
+          cd labs/01-02
+          make data art
+          ./data.exe
+          SDL_VIDEODRIVER=dummy ./art.exe test
