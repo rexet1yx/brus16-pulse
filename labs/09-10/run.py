@@ -17,16 +17,22 @@ def execute(m,code):
             if op=='load': r[b]=c
             elif op=='read': r[b]=mem[r[c]]
             elif op=='write': mem[r[c]+b]=r[d]
+            elif op=='abs': mem[r[b]]=abs(r[c])
         elif m==2:
             if op=='load': stack.append(b)
             elif op=='read': stack.append(mem[b])
             elif op=='write':
                 value=stack.pop()
                 mem[stack.pop()]=value
+            elif op=='pow':
+                x=stack.pop()
+                exponent=mem[stack.pop()+c]
+                mem[stack.pop()+b]=pow(x,exponent)
         else:
             if op=='load': acc=b
             elif op=='read': acc=mem[acc+b]
             elif op=='write': mem[b]=acc
+            elif op=='sgn': acc=(mem[b]>0)-(mem[b]<0)
     return mem
 
 def dump(m,mem,path,start,end):
@@ -48,3 +54,4 @@ if __name__=='__main__':
         p.add_argument(k,type=t)
     a=p.parse_args()
     dump(a.machine,execute(a.machine,a.binary.read_bytes()),a.dump,a.start,a.end)
+

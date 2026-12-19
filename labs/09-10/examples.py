@@ -23,3 +23,6 @@ for i,x in enumerate([8,3,7]):
     b.extend([('load',200+i),('load',x),('write',),('load',203+i),('read',200+i),('write',)])
     c.extend([('load',x),('write',200+i),('load',0),('read',200+i),('write',203+i)])
 for i,rows in enumerate([a,b,c],1): example(i,'copy',rows,200,[8,3,7]*2)
+example(1,'alu',[('load',0,200),('load',1,-7),('abs',0,1)],200,[7])
+example(2,'alu',[('load',200),('load',3),('write',),('load',200),('load',199),('load',2),('pow',1,1)],200,[3,8])
+example(3,'alu',[('load',-7),('write',200),('sgn',200),('write',201)],200,[-7,-1])
