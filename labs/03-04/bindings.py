@@ -1,9 +1,10 @@
 from ctypes import CDLL,c_double,c_float,c_int,c_uint32,POINTER
 from pathlib import Path
 from timeit import timeit
-from math import sqrt
+from math import sqrt,isclose
+import sys
 
-lib=CDLL(str(Path(__file__).with_name('libcalc.so').resolve()))
+lib=CDLL(str(Path(__file__).with_name('calc.dll' if sys.platform=='win32' else 'libcalc.so').resolve()))
 def bind(name,args,result):
     f=getattr(lib,name)
     f.argtypes=args
@@ -36,9 +37,11 @@ if __name__=='__main__':
     assert rnd()==270369 and total([1,2,3])==6
     assert abs(rsqrt(4)-0.5)<0.001
     v=list(map(float,range(1000)))
-    assert smooth(v,0.2)==python_smooth(v,0.2)
+    assert all(isclose(a,b,rel_tol=1e-12,abs_tol=1e-12)
+               for a,b in zip(smooth(v,0.2),python_smooth(v,0.2),strict=True))
     for label,fun,n in [('Python rsqrt',lambda:1/sqrt(7.),100000),
                         ('ctypes rsqrt',lambda:rsqrt(7.),100000),
                         ('Python smooth',lambda:python_smooth(v,.2),1000),
                         ('ctypes smooth',lambda:smooth(v,.2),1000)]:
         print(label, round(timeit(fun,number=n)*1e6/n,3),'us/call')
+
