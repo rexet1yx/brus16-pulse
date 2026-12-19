@@ -1,0 +1,23 @@
+name: Pulse tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make all test test-web
+      - name: Check Linux terminal input and exit
+        run: |
+          python3 - <<'PY'
+          import os, pty, subprocess, select
+          master, slave = pty.openpty()
+          with subprocess.Popen(["./pulse"], stdin=slave, stdout=slave) as game:
+              assert select.select([master], [], [], 5)[0]
+              assert b"PULSE" in os.read(master, 2048)
+              os.write(master, b"zq")
+              assert game.wait(timeout=5) == 0
+          PY
