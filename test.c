@@ -4,11 +4,12 @@
 int main(void) {
     assert(frame(0,0) && position()==80);
     int dx=4;
-    for(int i=0;i<1000;i++){
+    for(int i=0;i<944;i++){
         int next=position()+dx;
         if(next==80 || next==552) dx=-dx;
         assert(frame(0,0) && position()==next);
     }
+    assert(position()==80); /* four complete trips */
     assert(frame(1,0) && points()==0);
     for(int k=1;k<=5;k++){
         for(int i=0;i<80 && position()<280;i++) assert(frame(0,0));
@@ -26,3 +27,4 @@ int main(void) {
     }
     printf("Pulse %d-bit OK\n", bits());
 }
+
