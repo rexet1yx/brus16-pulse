@@ -1,0 +1,15 @@
+load 0,200
+load 1,8
+write 0,0,1
+read 2,0
+write 3,0,2
+load 0,201
+load 1,3
+write 0,0,1
+read 2,0
+write 3,0,2
+load 0,202
+load 1,7
+write 0,0,1
+read 2,0
+write 3,0,2

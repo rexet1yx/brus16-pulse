@@ -1,0 +1,25 @@
+from asm import parse
+from codec import encode
+from run import execute,dump
+from pathlib import Path
+import json
+
+def example(m,name,rows,start,expected):
+    ext=['asm','json','csv'][m-1]
+    src=json.dumps(rows,indent=1) if m==2 else chr(10).join(
+        op+(' ' if m==1 else ',')+','.join(map(str,args)) for op,*args in rows)
+    path=Path('examples')/f'{m}-{name}'
+    path.parent.mkdir(exist_ok=True)
+    path.with_suffix('.'+ext).write_text(src)
+    code=b''.join(encode(m,row) for row in parse(m,src))
+    assert len(code)<=start
+    mem=execute(m,code)
+    assert [mem[start+i] for i in range(len(expected))]==expected
+    dump(m,mem,path.with_suffix(['.xml','.csv','.json'][m-1]),start,start+len(expected)-1)
+
+a,b,c=[],[],[]
+for i,x in enumerate([8,3,7]):
+    a.extend([('load',0,200+i),('load',1,x),('write',0,0,1),('read',2,0),('write',3,0,2)])
+    b.extend([('load',200+i),('load',x),('write',),('load',203+i),('read',200+i),('write',)])
+    c.extend([('load',x),('write',200+i),('load',0),('read',200+i),('write',203+i)])
+for i,rows in enumerate([a,b,c],1): example(i,'copy',rows,200,[8,3,7]*2)

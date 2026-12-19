@@ -1,0 +1,15 @@
+load,8
+write,200
+load,0
+read,200
+write,203
+load,3
+write,201
+load,0
+read,201
+write,204
+load,7
+write,202
+load,0
+read,202
+write,205
