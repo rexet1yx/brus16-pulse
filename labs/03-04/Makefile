@@ -19,4 +19,4 @@ Check.exe: Check.cs
 	mcs Check.cs
 
 interpreter: lua_main.c
-	  lua_main.c  -lm -ldl -Wl,--export-dynamic -o interpreter
+	$(CC) $(CFLAGS) lua_main.c $(LUA) -lm -ldl -Wl,--export-dynamic -o interpreter
