@@ -1,0 +1,10 @@
+(define escape (lambda (x y a b n)
+  (if (> (+ (* x x) (* y y)) 4)
+      (if (< n 4) 32 (if (< n 9) 46 43))
+      (if (= n 24) 35
+          (escape (+ (- (* x x) (* y y)) a)
+                  (+ (* 2 (* x y)) b) a b (+ n 1))))))
+(for (row 0 25)
+    (for (col 0 72)
+        (ascii (escape 0 0 (- (/ col 24) 2) (- (/ row 12) 1) 0)))
+    (ascii 10))
