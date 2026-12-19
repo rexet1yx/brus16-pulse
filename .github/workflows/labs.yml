@@ -14,6 +14,13 @@ jobs:
           sudo apt-get install -y -qq libsdl2-dev cppcheck clang valgrind lua5.4 liblua5.4-dev mono-mcs python3-tk xvfb
       - run: make -C labs/01-02 check analyze memory
       - run: make -C labs/03-04 check
+      - name: Lisp and Mini-1C
+        working-directory: labs/05-06
+        run: |
+          python3 check.py
+          python3 lisp.py basic.lsp
+          python3 lisp.py mandel.lsp
+          xvfb-run -a python3 lisp.py stars.lsp --tk --test
       - run: cd labs/07-08 && python3 machines.py && node pack.cjs
       - run: cd labs/09-10 && python3 check.py && python3 examples.py
   windows:
@@ -32,4 +39,5 @@ jobs:
           make data art
           ./data.exe
           SDL_VIDEODRIVER=dummy ./art.exe test
+
 
