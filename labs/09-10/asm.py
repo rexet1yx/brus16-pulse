@@ -46,4 +46,11 @@ if __name__ == '__main__':
     if a.test:
         for row in code:
             print(', '.join(f'{k}={v}' for k,v in zip('ABCD',row)))
-    a.output.write_text(json.dumps(code))
+    from codec import encode
+    data=b"".join(encode(a.machine,r) for r in code)
+    a.output.write_bytes(data)
+    if a.test:
+        for r in code:
+            print(", ".join(f"0x{x:02X}" for x in encode(a.machine,r)))
+    print(len(data),"bytes")
+
