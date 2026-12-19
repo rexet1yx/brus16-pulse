@@ -1,7 +1,8 @@
 CFLAGS = -Wall -Wextra -std=c99 -O2 -I/usr/include/lua5.4
 LUA = $(shell $(CC) -print-file-name=liblua5.4.a)
 .PHONY: check
-check: host utils.so Check.exe
+check: host utils.so Check.exe interpreter
+	./interpreter check.lua
 	./host
 	lua5.4 check.lua
 	SDL_VIDEODRIVER=dummy ./host square.lua test
@@ -16,3 +17,6 @@ utils.so: utils.c libcalc.so
 	$(CC) $(CFLAGS) -fPIC -shared utils.c -L. -lcalc -Wl,-rpath,'$$ORIGIN' -o $@
 Check.exe: Check.cs
 	mcs Check.cs
+
+interpreter: lua_main.c
+	  lua_main.c  -lm -ldl -Wl,--export-dynamic -o interpreter
