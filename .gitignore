@@ -3,3 +3,15 @@ build/
 *.pdb
 pulse
 vm-test
+__pycache__/
+*.o
+*.so
+*.plist
+labs/01-02/data
+labs/01-02/packed
+labs/01-02/list
+labs/01-02/art
+labs/01-02/memcheck
+labs/01-02/data.bin
+labs/03-04/host
+labs/03-04/interpreter
